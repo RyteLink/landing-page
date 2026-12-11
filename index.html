@@ -901,6 +901,8 @@
           <span>•</span>
           <a href="/terms">Terms of Service</a>
           <span>•</span>
+          <a href="#" id="openCookieSettings">Cookie Settings</a>
+          <span>•</span>
           <a href="#header">Back to Top &uarr;</a>
         </div>
       </div>
@@ -922,6 +924,73 @@
     </svg>
     <span class="whatsapp-float-tooltip">Chat with us</span>
   </a>
+
+  <!-- Cookie Consent Banner -->
+  <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie consent" hidden>
+    <div class="cookie-banner-inner">
+      <div class="cookie-banner-copy">
+        <p class="cookie-banner-title">We value your privacy</p>
+        <p class="cookie-banner-text">
+          We use cookies to keep RyteLink secure, understand site traffic, and improve your experience. You can accept all cookies, reject non-essential ones, or customize your preferences. Read our <a href="/privacy" class="cookie-link">Privacy Policy</a>.
+        </p>
+      </div>
+      <div class="cookie-banner-actions">
+        <button type="button" class="cookie-btn cookie-btn-ghost" id="cookieManageBtn">Manage</button>
+        <button type="button" class="cookie-btn cookie-btn-outline" id="cookieRejectBtn">Reject All</button>
+        <button type="button" class="cookie-btn cookie-btn-primary" id="cookieAcceptBtn">Accept All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Preferences Modal -->
+  <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+    <div class="cookie-modal-card">
+      <div class="cookie-modal-header">
+        <div>
+          <h3 id="cookieModalTitle">Cookie Preferences</h3>
+          <p>Choose which cookies you allow on rytelink.com</p>
+        </div>
+        <button type="button" class="cookie-modal-close" id="cookieModalClose" aria-label="Close cookie preferences">&times;</button>
+      </div>
+
+      <div class="cookie-modal-body">
+        <div class="cookie-pref-row">
+          <div class="cookie-pref-info">
+            <strong>Essential Cookies</strong>
+            <p>Required for core site functionality, security, and saving your privacy preferences.</p>
+          </div>
+          <span class="cookie-always-on">Always On</span>
+        </div>
+
+        <label class="cookie-pref-row" for="cookieToggleAnalytics">
+          <div class="cookie-pref-info">
+            <strong>Analytics Cookies</strong>
+            <p>Help us measure page performance and understand how visitors use RyteLink.</p>
+          </div>
+          <span class="cookie-switch">
+            <input type="checkbox" id="cookieToggleAnalytics">
+            <span class="cookie-switch-slider"></span>
+          </span>
+        </label>
+
+        <label class="cookie-pref-row" for="cookieToggleMarketing">
+          <div class="cookie-pref-info">
+            <strong>Marketing Cookies</strong>
+            <p>Used to measure campaign effectiveness and relevant product announcements.</p>
+          </div>
+          <span class="cookie-switch">
+            <input type="checkbox" id="cookieToggleMarketing">
+            <span class="cookie-switch-slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="cookie-modal-footer">
+        <button type="button" class="cookie-btn cookie-btn-outline" id="cookieSavePrefsBtn">Save Preferences</button>
+        <button type="button" class="cookie-btn cookie-btn-primary" id="cookieModalAcceptAllBtn">Accept All</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/main.js"></script>
 </body>

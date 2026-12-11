@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLazySections();
   initLegalToc();
   suppressNetlifyBadge();
+  initCookieConsent();
 });
 
 /* ==========================================================================
@@ -334,5 +335,109 @@ function suppressNetlifyBadge() {
     const observer = new MutationObserver(() => purge());
     observer.observe(document.body, { childList: true, subtree: true });
   }
+}
+
+/* ==========================================================================
+   11. Cookie Consent Banner & Preferences Controller (NDPA / GDPR Friendly)
+   ========================================================================== */
+function initCookieConsent() {
+  const STORAGE_KEY = 'rytelink_cookie_consent';
+  const banner = document.getElementById('cookieBanner');
+  const modal = document.getElementById('cookieModal');
+  if (!banner || !modal) return;
+
+  const acceptBtn = document.getElementById('cookieAcceptBtn');
+  const rejectBtn = document.getElementById('cookieRejectBtn');
+  const manageBtn = document.getElementById('cookieManageBtn');
+  const closeModalBtn = document.getElementById('cookieModalClose');
+  const savePrefsBtn = document.getElementById('cookieSavePrefsBtn');
+  const modalAcceptAllBtn = document.getElementById('cookieModalAcceptAllBtn');
+  const openSettingsLink = document.getElementById('openCookieSettings');
+  const analyticsToggle = document.getElementById('cookieToggleAnalytics');
+  const marketingToggle = document.getElementById('cookieToggleMarketing');
+
+  function readConsent() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveConsent(prefs) {
+    const payload = {
+      essential: true,
+      analytics: Boolean(prefs.analytics),
+      marketing: Boolean(prefs.marketing),
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+
+    try {
+      const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie =
+        STORAGE_KEY +
+        '=' +
+        encodeURIComponent(JSON.stringify({ a: payload.analytics ? 1 : 0, m: payload.marketing ? 1 : 0 })) +
+        '; path=/; max-age=15552000; SameSite=Lax' +
+        secureFlag;
+    } catch (_) {}
+
+    banner.hidden = true;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+
+    window.dispatchEvent(new CustomEvent('rytelink:cookie-consent', { detail: payload }));
+  }
+
+  function openModal() {
+    const existing = readConsent();
+    if (analyticsToggle) analyticsToggle.checked = Boolean(existing && existing.analytics);
+    if (marketingToggle) marketingToggle.checked = Boolean(existing && existing.marketing);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (!readConsent()) {
+    banner.hidden = false;
+  }
+
+  if (acceptBtn) acceptBtn.addEventListener('click', () => saveConsent({ analytics: true, marketing: true }));
+  if (rejectBtn) rejectBtn.addEventListener('click', () => saveConsent({ analytics: false, marketing: false }));
+  if (manageBtn) manageBtn.addEventListener('click', openModal);
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+  if (modalAcceptAllBtn) modalAcceptAllBtn.addEventListener('click', () => saveConsent({ analytics: true, marketing: true }));
+  if (savePrefsBtn) {
+    savePrefsBtn.addEventListener('click', () =>
+      saveConsent({
+        analytics: Boolean(analyticsToggle && analyticsToggle.checked),
+        marketing: Boolean(marketingToggle && marketingToggle.checked)
+      })
+    );
+  }
+
+  if (openSettingsLink) {
+    openSettingsLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal();
+    });
+  }
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
 }
 
